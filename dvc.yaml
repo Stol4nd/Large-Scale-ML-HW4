@@ -1,0 +1,71 @@
+stages:
+  train_base:
+    cmd: python scripts/train_base.py
+    deps:
+      - scripts/common.py
+      - scripts/train_base.py
+      - data/ai-vs-human-generated-dataset-hw/Train_1/train.csv
+      - data/ai-vs-human-generated-dataset-hw/Test_1/test.csv
+      - data/ai-vs-human-generated-dataset-hw/Train_1
+      - data/ai-vs-human-generated-dataset-hw/Test_1
+    params:
+      - seed
+      - batch_size
+      - num_workers
+      - model
+      - train_1
+      - data.train_1_csv
+      - data.train_1_root
+      - data.test_1_csv
+      - data.test_1_root
+      - s3
+    outs:
+      - models/resnet18_train_1.pth
+    metrics:
+      - metrics/test_1_metrics.json:
+          cache: false
+
+  finetune:
+    cmd: python scripts/finetune.py
+    deps:
+      - scripts/common.py
+      - scripts/finetune.py
+      - models/resnet18_train_1.pth
+      - metrics/test_1_metrics.json
+      - data/ai-vs-human-generated-dataset-hw/Train_2/train.csv
+      - data/ai-vs-human-generated-dataset-hw/Test_2/test.csv
+      - data/ai-vs-human-generated-dataset-hw/Train_2
+      - data/ai-vs-human-generated-dataset-hw/Test_2
+    params:
+      - seed
+      - batch_size
+      - num_workers
+      - model
+      - finetune
+      - data.train_2_csv
+      - data.train_2_root
+      - data.test_2_csv
+      - data.test_2_root
+      - s3
+    outs:
+      - models/resnet18_train_1_from_s3.pth
+      - models/resnet18_finetuned_train_2.pth
+    metrics:
+      - metrics/test_2_metrics.json:
+          cache: false
+      - metrics/finetune_history.json:
+          cache: false
+
+  compare:
+    cmd: python scripts/compare.py
+    deps:
+      - scripts/common.py
+      - scripts/compare.py
+      - metrics/test_1_metrics.json
+      - metrics/test_2_metrics.json
+    metrics:
+      - metrics/comparison.json:
+          cache: false
+    outs:
+      - metrics/comparison.csv:
+          cache: false

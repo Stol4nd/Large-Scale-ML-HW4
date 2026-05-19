@@ -1,0 +1,172 @@
+schema: '2.0'
+stages:
+  train_base:
+    cmd: python scripts/train_base.py
+    deps:
+    - path: data/ai-vs-human-generated-dataset-hw/Test_1
+      hash: md5
+      md5: 39262ce345cae19cde918ffccf8e532b.dir
+      size: 229951307
+      nfiles: 3998
+    - path: data/ai-vs-human-generated-dataset-hw/Test_1/test.csv
+      hash: md5
+      md5: df35590d6c17e7a7daf7b1791c9a1fda
+      size: 263907
+    - path: data/ai-vs-human-generated-dataset-hw/Train_1
+      hash: md5
+      md5: be4fba47d09ac1e4ff93610c7ce22370.dir
+      size: 577186450
+      nfiles: 9994
+    - path: data/ai-vs-human-generated-dataset-hw/Train_1/train.csv
+      hash: md5
+      md5: 9c9092344c19efa222161bd32f319fd0
+      size: 661510
+    - path: scripts/common.py
+      hash: md5
+      md5: 069246fc6d32f78877fdc4c7a4dd5a42
+      size: 4479
+    - path: scripts/train_base.py
+      hash: md5
+      md5: 679a816811890dc7d43e19dc65f6d602
+      size: 4892
+    params:
+      params.yaml:
+        batch_size: 32
+        data.test_1_csv: data/ai-vs-human-generated-dataset-hw/Test_1/test.csv
+        data.test_1_root: data/ai-vs-human-generated-dataset-hw/Test_1
+        data.train_1_csv: 
+          data/ai-vs-human-generated-dataset-hw/Train_1/train.csv
+        data.train_1_root: data/ai-vs-human-generated-dataset-hw/Train_1
+        model:
+          name: resnet18
+          num_classes: 2
+        num_workers: 4
+        s3:
+          endpoint_url: http://127.0.0.1:9010
+          access_key: minioadmin
+          secret_key: minioadmin
+          bucket_name: tracking-homework-models
+          train_1_key: models/resnet18_train_1.pth
+          finetuned_key: models/resnet18_finetuned_train_2.pth
+        seed: 42
+        train_1:
+          epochs: 10
+          lr: 0.001
+          scheduler_step_size: 5
+          scheduler_gamma: 0.1
+    outs:
+    - path: metrics/test_1_metrics.json
+      hash: md5
+      md5: eeedec579b8f10c70942aa708f9847a7
+      size: 172
+    - path: models/resnet18_train_1.pth
+      hash: md5
+      md5: 5261902e02c2f1211061e89e513d469f
+      size: 134265282
+  finetune:
+    cmd: python scripts/finetune.py
+    deps:
+    - path: data/ai-vs-human-generated-dataset-hw/Test_2
+      hash: md5
+      md5: 78c1cf796b1331dc3c334abbd3108e4b.dir
+      size: 114391042
+      nfiles: 2001
+    - path: data/ai-vs-human-generated-dataset-hw/Test_2/test.csv
+      hash: md5
+      md5: ec5a8a6020375f7f9b7b40fa925147e0
+      size: 131541
+    - path: data/ai-vs-human-generated-dataset-hw/Train_2
+      hash: md5
+      md5: cd8edb58d893e35241fdf8fbf6049229.dir
+      size: 229344118
+      nfiles: 3998
+    - path: data/ai-vs-human-generated-dataset-hw/Train_2/train.csv
+      hash: md5
+      md5: 0f7ec0c515fce25ac6149d3400150851
+      size: 264024
+    - path: metrics/test_1_metrics.json
+      hash: md5
+      md5: eeedec579b8f10c70942aa708f9847a7
+      size: 172
+    - path: models/resnet18_train_1.pth
+      hash: md5
+      md5: 5261902e02c2f1211061e89e513d469f
+      size: 134265282
+    - path: scripts/common.py
+      hash: md5
+      md5: 069246fc6d32f78877fdc4c7a4dd5a42
+      size: 4479
+    - path: scripts/finetune.py
+      hash: md5
+      md5: 3cb536210deb1b1038ce26e68a47b39d
+      size: 6327
+    params:
+      params.yaml:
+        batch_size: 32
+        data.test_2_csv: data/ai-vs-human-generated-dataset-hw/Test_2/test.csv
+        data.test_2_root: data/ai-vs-human-generated-dataset-hw/Test_2
+        data.train_2_csv: 
+          data/ai-vs-human-generated-dataset-hw/Train_2/train.csv
+        data.train_2_root: data/ai-vs-human-generated-dataset-hw/Train_2
+        finetune:
+          epochs: 5
+          lr: 0.0001
+          scheduler_step_size: 5
+          scheduler_gamma: 0.1
+        model:
+          name: resnet18
+          num_classes: 2
+        num_workers: 4
+        s3:
+          endpoint_url: http://127.0.0.1:9010
+          access_key: minioadmin
+          secret_key: minioadmin
+          bucket_name: tracking-homework-models
+          train_1_key: models/resnet18_train_1.pth
+          finetuned_key: models/resnet18_finetuned_train_2.pth
+        seed: 42
+    outs:
+    - path: metrics/finetune_history.json
+      hash: md5
+      md5: e784ec32d42db604d077d36ff58de575
+      size: 1275
+    - path: metrics/test_2_metrics.json
+      hash: md5
+      md5: bfe047c807e525706294c68be9682033
+      size: 159
+    - path: models/resnet18_finetuned_train_2.pth
+      hash: md5
+      md5: 2f2eef20d4eff4c354c97799e604b29c
+      size: 134269234
+    - path: models/resnet18_train_1_from_s3.pth
+      hash: md5
+      md5: 5261902e02c2f1211061e89e513d469f
+      size: 134265282
+  compare:
+    cmd: python scripts/compare.py
+    deps:
+    - path: metrics/test_1_metrics.json
+      hash: md5
+      md5: eeedec579b8f10c70942aa708f9847a7
+      size: 172
+    - path: metrics/test_2_metrics.json
+      hash: md5
+      md5: bfe047c807e525706294c68be9682033
+      size: 159
+    - path: scripts/common.py
+      hash: md5
+      md5: 069246fc6d32f78877fdc4c7a4dd5a42
+      size: 4479
+    - path: scripts/compare.py
+      hash: md5
+      md5: e7c4566aae61f3e53d317e95ff86ca13
+      size: 2456
+    outs:
+    - path: metrics/comparison.csv
+      hash: md5
+      md5: caca7448c1d5925f791f5760fec150ff
+      size: 395
+    - path: metrics/comparison.json
+      hash: md5
+      md5: e44202d199b4d522a555ff04d84cafa8
+      size: 904

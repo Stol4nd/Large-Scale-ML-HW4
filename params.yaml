@@ -1,0 +1,37 @@
+seed: 42
+batch_size: 32
+num_workers: 4
+
+model:
+  name: resnet18
+  num_classes: 2
+
+train_1:
+  epochs: 10
+  lr: 0.001
+  scheduler_step_size: 5
+  scheduler_gamma: 0.1
+
+finetune:
+  epochs: 5
+  lr: 0.0001
+  scheduler_step_size: 5
+  scheduler_gamma: 0.1
+
+data:
+  train_1_csv: data/ai-vs-human-generated-dataset-hw/Train_1/train.csv
+  train_1_root: data/ai-vs-human-generated-dataset-hw/Train_1
+  test_1_csv: data/ai-vs-human-generated-dataset-hw/Test_1/test.csv
+  test_1_root: data/ai-vs-human-generated-dataset-hw/Test_1
+  train_2_csv: data/ai-vs-human-generated-dataset-hw/Train_2/train.csv
+  train_2_root: data/ai-vs-human-generated-dataset-hw/Train_2
+  test_2_csv: data/ai-vs-human-generated-dataset-hw/Test_2/test.csv
+  test_2_root: data/ai-vs-human-generated-dataset-hw/Test_2
+
+s3:
+  endpoint_url: http://127.0.0.1:9010
+  access_key: minioadmin
+  secret_key: minioadmin
+  bucket_name: tracking-homework-models
+  train_1_key: models/resnet18_train_1.pth
+  finetuned_key: models/resnet18_finetuned_train_2.pth
